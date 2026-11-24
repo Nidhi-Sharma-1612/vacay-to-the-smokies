@@ -11,6 +11,7 @@ import { Reviews } from "@/components/sections/Reviews";
 import { FinalCTA } from "@/components/sections/FinalCTA";
 import { HiddenGems } from "@/components/sections/HiddenGems";
 import { BookingDirect } from "@/components/sections/BookingDirect";
+import { SpecialsTeaser } from "@/components/sections/SpecialsTeaser";
 import { getCmsCabins } from "@/lib/cabin-cms";
 import { accentStr, getPageSections, img, str } from "@/lib/cms";
 
@@ -46,6 +47,7 @@ export default async function Home() {
             "A hand-picked collection of Smoky Mountain hideaways, each with its own private hot tub. Most are made just for two. Choose a secluded cabin beneath the trees or an in-town bungalow steps from the Pigeon Forge Parkway.",
           )}
         />
+        <SpecialsTeaser />
         <Amenities />
         <TwoWays />
         <Explore />

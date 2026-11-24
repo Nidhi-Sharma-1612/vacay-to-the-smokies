@@ -22,8 +22,7 @@ export const site = {
 
 export const navLinks = [
   { label: "Cabins", href: "/cabins" },
-  { label: "Amenities", href: "/#amenities" },
-  { label: "Explore", href: "/#explore" },
+  { label: "Specials", href: "/specials" },
   { label: "Reviews", href: "/reviews" },
   { label: "Smoky Mountain Guide", href: "/smoky-mountain-guide" },
   { label: "Hidden Gems", href: "/hidden-gems" },

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, Check, MessageSquareText, Phone, Sparkles } from "lucide-react";
+import { ArrowDown, CalendarDays, Check, Info, MessageSquareText, Moon, Phone, Sparkles, Sun } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ButtonLink } from "@/components/ui/Button";
@@ -11,7 +11,7 @@ import { MoreSpecials } from "@/components/specials/MoreSpecials";
 import { RoomEnhancements } from "@/components/specials/RoomEnhancements";
 import { site } from "@/data/site";
 import { getCmsCabins } from "@/lib/cabin-cms";
-import { accentStr, getPageSections, getSiteSettings, objList, str, strList } from "@/lib/cms";
+import { accentStr, getPageSections, getSiteSettings, img, objList, str, strList } from "@/lib/cms";
 
 export const metadata: Metadata = {
   title: "Special Offers | Smoky Mountain Midweek Escape | Vacay To The Smokies",
@@ -58,6 +58,19 @@ const DEFAULT_TERMS = [
   "Special rates are not automatically applied through the online booking calendar.",
 ];
 
+/** "January, February, March, August" → "Jan–Mar & Aug": consecutive months collapse into ranges. */
+function monthSummary(isOpen: (m: string) => boolean): string {
+  const runs: string[] = [];
+  for (let i = 0; i < 12; i++) {
+    if (!isOpen(MONTHS[i])) continue;
+    let j = i;
+    while (j + 1 < 12 && isOpen(MONTHS[j + 1])) j++;
+    runs.push(i === j ? MONTHS[i].slice(0, 3) : `${MONTHS[i].slice(0, 3)}–${MONTHS[j].slice(0, 3)}`);
+    i = j;
+  }
+  return runs.length > 1 ? `${runs.slice(0, -1).join(", ")} & ${runs.at(-1)}` : (runs[0] ?? "");
+}
+
 export default async function SpecialsPage() {
   const [sections, settings, cabins] = await Promise.all([getPageSections("specials"), getSiteSettings(), getCmsCabins()]);
   const intro = sections.intro ?? {};
@@ -98,22 +111,68 @@ export default async function SpecialsPage() {
     <>
       <Navbar />
       <main className="min-h-screen pt-20">
-        <section className="grain border-b border-linen-200 bg-linen-100">
-          <div className="mx-auto max-w-4xl px-4 pt-14 pb-14 text-center sm:px-6 lg:px-8">
-            <p className="eyebrow text-ember-500">{str(intro, "eyebrow", "Special Offers")}</p>
-            <h1 className="mt-3 font-serif text-4xl font-medium tracking-tight text-balance text-forest-900 sm:text-6xl">
-              <Accent text={accentStr(intro, "heading", "A Weekend Just *Isn't Enough.*")} />
-            </h1>
-            <p className="mx-auto mt-6 max-w-2xl font-serif text-xl leading-snug text-balance text-forest-800 sm:text-2xl">
-              {str(intro, "lead", "So we're making it a little easier to stay awhile—with special rates just for guests who book with us.")}
-            </p>
-            <div className="mx-auto mt-6 max-w-2xl space-y-4 text-lg leading-relaxed text-ink-600">
-              {strList(intro, "paragraphs", [
-                "We believe the best mountain memories happen when there's time to slow down and enjoy them. Whether you're escaping for a little romance, exploring the Great Smoky Mountains, or simply enjoying a change of scenery, a few extra days can make all the difference.",
-                "That's why we're offering something special to our guests who book directly with Vacay To The Smokies.",
-              ]).map((p) => (
-                <p key={p}>{p}</p>
-              ))}
+        <section className="relative isolate overflow-hidden bg-forest-950">
+          <Image
+            src={img(intro, "image", "/images/cabins/emerald-forest-interior.webp")}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="-z-10 object-cover"
+          />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-forest-950/95 via-forest-950/80 to-forest-950/40" />
+          <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-16 lg:px-8 lg:py-24">
+            <div className="text-cream-50">
+              <p className="eyebrow text-ember-300">{str(intro, "eyebrow", "Special Offers")}</p>
+              <h1 className="mt-4 font-serif text-[2.6rem] leading-[1.04] font-medium tracking-tight text-balance sm:text-6xl">
+                <Accent text={accentStr(intro, "heading", "A Weekend Just *Isn't Enough.*")} className="text-ember-300" />
+              </h1>
+              <p className="mt-6 max-w-xl font-serif text-xl leading-snug text-cream-50/95 sm:text-2xl">
+                {str(intro, "lead", "So we're making it a little easier to stay awhile—with special rates just for guests who book with us.")}
+              </p>
+              <div className="mt-6 max-w-xl space-y-4 leading-relaxed text-cream-50/75 sm:text-lg">
+                {strList(intro, "paragraphs", [
+                  "We believe the best mountain memories happen when there's time to slow down and enjoy them. Whether you're escaping for a little romance, exploring the Great Smoky Mountains, or simply enjoying a change of scenery, a few extra days can make all the difference.",
+                  "That's why we're offering something special to our guests who book directly with Vacay To The Smokies.",
+                ]).map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+            </div>
+
+            {/* The offer at a glance, so it's visible without scrolling. */}
+            <div className="rounded-[2rem] bg-cream-50 p-6 shadow-lift sm:p-8">
+              <p className="inline-flex items-center gap-2 rounded-full bg-forest-900 px-3.5 py-1.5 text-[0.7rem] font-bold tracking-[0.2em] text-ember-300 uppercase">
+                <Sparkles className="size-3.5" aria-hidden /> {str(midweek, "badge", "Book direct exclusive")}
+              </p>
+              <p className="mt-5 font-serif text-2xl text-forest-900">{str(midweek, "eyebrow", "The Smoky Mountain Midweek Escape")}</p>
+              <p className="mt-3 flex flex-wrap items-baseline gap-x-2 text-forest-900">
+                <span className="text-sm font-semibold text-ink-600">5 nights from</span>
+                <span className="font-serif text-5xl leading-none font-medium">{offers[0]?.price}</span>
+              </p>
+              <ul className="mt-6 space-y-3 border-t border-linen-200 pt-5 text-[0.95rem] text-forest-900">
+                {[
+                  { icon: Moon, text: offers.map((o) => o.perNight.replace(/!$/, "")).join(" · ") },
+                  { icon: CalendarDays, text: "Sunday check-in · Friday check-out" },
+                  { icon: Sun, text: monthSummary(isOpen) },
+                  { icon: Phone, text: "Claim it by phone or text" },
+                ]
+                  .filter((f) => f.text)
+                  .map(({ icon: Icon, text }) => (
+                    <li key={text} className="flex items-start gap-3">
+                      <Icon className="mt-0.5 size-4 shrink-0 text-ember-500" aria-hidden />
+                      {text}
+                    </li>
+                  ))}
+              </ul>
+              <div className="mt-7 grid gap-3 sm:grid-cols-2">
+                <ButtonLink href="#midweek-escape">
+                  See the offer <ArrowDown className="size-4" aria-hidden />
+                </ButtonLink>
+                <ButtonLink href={smsHref} variant="outline-dark">
+                  <MessageSquareText className="size-4" aria-hidden /> Text Us
+                </ButtonLink>
+              </div>
             </div>
           </div>
         </section>
@@ -122,10 +181,7 @@ export default async function SpecialsPage() {
         <section id="midweek-escape" className="scroll-mt-24 py-20 sm:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <Reveal className="mx-auto max-w-3xl text-center">
-              <p className="inline-flex items-center gap-2 rounded-full bg-forest-900 px-4 py-1.5 text-xs font-bold tracking-[0.2em] text-ember-300 uppercase">
-                <Sparkles className="size-3.5" aria-hidden /> {str(midweek, "badge", "Book direct exclusive")}
-              </p>
-              <p className="eyebrow mt-6 text-ember-500">{str(midweek, "eyebrow", "The Smoky Mountain Midweek Escape")}</p>
+              <p className="eyebrow text-ember-500">{str(midweek, "eyebrow", "The Smoky Mountain Midweek Escape")}</p>
               <h2 className="mt-3 font-serif text-4xl leading-[1.08] font-medium tracking-tight text-balance text-forest-900 sm:text-5xl">
                 <Accent text={accentStr(midweek, "heading", "Five Nights. *More Time for the Smokies.*")} />
               </h2>
@@ -273,12 +329,14 @@ export default async function SpecialsPage() {
         </section>
 
         <section className="py-20 sm:py-24">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <Reveal>
-              <h2 className="font-serif text-3xl font-medium text-forest-900 sm:text-4xl">{str(terms, "heading", "A Few Things to Know")}</h2>
-              <ul className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+          <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+            <Reveal className="rounded-[2rem] bg-white p-7 shadow-soft ring-1 ring-forest-900/5 sm:p-10">
+              <h2 className="flex items-center gap-3 font-serif text-3xl font-medium text-forest-900">
+                <Info className="size-6 text-ember-500" aria-hidden /> {str(terms, "heading", "A Few Things to Know")}
+              </h2>
+              <ul className="mt-7 grid gap-x-10 sm:grid-cols-2">
                 {strList(terms, "items", DEFAULT_TERMS).map((t) => (
-                  <li key={t} className="flex gap-3 leading-relaxed text-ink-600">
+                  <li key={t} className="flex gap-3 border-t border-linen-200 py-3.5 text-[0.95rem] leading-relaxed text-ink-600">
                     <Check className="mt-1 size-4 shrink-0 text-ember-500" aria-hidden />
                     {t}
                   </li>

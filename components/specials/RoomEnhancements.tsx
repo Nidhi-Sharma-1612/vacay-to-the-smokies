@@ -58,7 +58,7 @@ export function RoomEnhancements({ section }: { section: Section }) {
   const items = objList(section, "items", FIELDS, DEFAULT_ITEMS).filter((item) => isLive(item) && item.name.trim());
   if (items.length === 0) return null;
   const orderUrl = safeHref(str(section, "orderUrl", ORDER_URL), ORDER_URL);
-  const buttonLabel = str(section, "buttonLabel", "Order Room Enhancements");
+  const buttonLabel = str(section, "buttonLabel", "Booked guests: order enhancements");
 
   return (
     <section id="room-enhancements" className="grain scroll-mt-24 border-t border-linen-200 bg-linen-100 py-20 sm:py-24">
@@ -75,7 +75,7 @@ export function RoomEnhancements({ section }: { section: Section }) {
               {str(
                 section,
                 "description",
-                "Celebrating something? Have a little something waiting for you when you arrive. Add any of these to your stay and we'll have it ready in your cabin.",
+                "Celebrating something? Have a little something waiting for you when you arrive. Already booked? Add any of these to your stay at least 3 days before you arrive and we'll have it ready in your cabin.",
               )}
             </p>
           </Reveal>
@@ -123,8 +123,8 @@ export function RoomEnhancements({ section }: { section: Section }) {
 
         <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-ink-600">
           {strList(section, "notes", [
-            "Please order at least 2 days before your arrival.",
-            "A $25 delivery fee and applicable tax are added at checkout.",
+            "For guests with a confirmed booking. Please order at least 3 days prior to your arrival.",
+            "A $25 delivery fee and applicable tax are due when you purchase the package.",
           ]).map((note) => (
             <li key={note} className="flex items-center gap-2">
               <span className="size-1.5 rounded-full bg-ember-500" aria-hidden /> {note}

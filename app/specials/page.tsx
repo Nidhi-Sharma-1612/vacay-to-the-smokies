@@ -17,6 +17,7 @@ export const metadata: Metadata = {
   title: "Special Offers | Smoky Mountain Midweek Escape | Vacay To The Smokies",
   description:
     "Stay five nights for $495 with our Smoky Mountain Midweek Escape, a direct-booking special for our Gatlinburg and Pigeon Forge cabins. Sunday check-in, Friday check-out.",
+  alternates: { canonical: "/specials" },
 };
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

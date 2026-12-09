@@ -11,6 +11,7 @@ import { getPageSections, str } from "@/lib/cms";
 export const metadata: Metadata = {
   title: "Guest Reviews | Vacay To The Smokies",
   description: "Real, verified reviews from guests who stayed in our Pigeon Forge and Gatlinburg cabins.",
+  alternates: { canonical: "/reviews" },
 };
 
 export default async function ReviewsPage({ searchParams }: PageProps<"/reviews">) {

@@ -26,6 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/smoky-mountain-gu
   return {
     title: `${post.title} | Vacay To The Smokies`,
     description: post.excerpt ?? undefined,
+    alternates: { canonical: `/smoky-mountain-guide/${post.slug}` },
     openGraph: {
       type: "article",
       publishedTime: post.publishedAt ?? undefined,

@@ -17,6 +17,8 @@ import { accentStr, getPageSections, str } from "@/lib/cms";
 export const metadata: Metadata = {
   title: "Search cabins | Vacay To The Smokies",
   description: "Check live availability and book a romantic cabin with a private hot tub in Pigeon Forge and Gatlinburg directly with your hosts.",
+  // Dated/filtered searches are views of this page, not pages of their own.
+  alternates: { canonical: "/cabins" },
 };
 
 export default async function CabinsPage({ searchParams }: PageProps<"/cabins">) {

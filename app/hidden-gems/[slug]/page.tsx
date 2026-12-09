@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: PageProps<"/hidden-gems/[slug
   const c = sections.comingSoon ?? {};
   const title = str(c, "title", page.copy.title);
   const paragraphs = strList(c, "paragraphs", page.copy.paragraphs as unknown as string[]);
-  return { title: `${title} | Vacay To The Smokies`, description: paragraphs[0] };
+  return { title: `${title} | Vacay To The Smokies`, description: paragraphs[0], alternates: { canonical: `/hidden-gems/${slug}` } };
 }
 
 export default async function ComingSoonPage({ params }: PageProps<"/hidden-gems/[slug]">) {

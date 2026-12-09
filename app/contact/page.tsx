@@ -15,6 +15,7 @@ import { accentStr, getCmsFaqs, getPageSections, getSiteSettings, str } from "@/
 export const metadata: Metadata = {
   title: "Contact us | Vacay To The Smokies",
   description: `Questions about our Pigeon Forge and Gatlinburg cabins? Call ${site.phone} or send your hosts a message.`,
+  alternates: { canonical: "/contact" },
 };
 
 const sample = cabins[0].details;

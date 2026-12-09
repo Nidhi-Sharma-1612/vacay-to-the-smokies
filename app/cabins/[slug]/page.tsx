@@ -33,6 +33,8 @@ export async function generateMetadata({ params }: PageProps<"/cabins/[slug]">):
   return {
     title: `${cabin.name} · ${cabin.page.headline} | Vacay To The Smokies`,
     description: cabin.description,
+    // Booking/tracking parameters (?checkin=, ?utm_source=) all point back to the clean cabin URL.
+    alternates: { canonical: `/cabins/${cabin.slug}` },
     openGraph: { images: cabin.details.photos[0] ? [cabin.details.photos[0]] : [] },
   };
 }

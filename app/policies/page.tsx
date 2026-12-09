@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "Direct Booking Policies & Good to Know | Vacay To The Smokies",
   description:
     "Direct booking policies for Vacay To The Smokies: required online check-in, cancellation, check-in times, house rules, payments and privacy.",
+  alternates: { canonical: "/policies" },
 };
 
 // Each section's wording is admin-editable (see getPageSections("policies") below).

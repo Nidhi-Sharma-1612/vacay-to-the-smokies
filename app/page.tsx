@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/components/sections/Hero";
@@ -14,6 +15,8 @@ import { BookingDirect } from "@/components/sections/BookingDirect";
 import { SpecialsTeaser } from "@/components/sections/SpecialsTeaser";
 import { getCmsCabins } from "@/lib/cabin-cms";
 import { accentStr, getPageSections, img, str } from "@/lib/cms";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function Home() {
   const [cabins, sections] = await Promise.all([getCmsCabins(), getPageSections("home")]);

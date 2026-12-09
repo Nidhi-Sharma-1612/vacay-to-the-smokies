@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   title: "Hidden Gem Cabin Series | Vacay To The Smokies",
   description:
     "Four gemstones, four cabins, each created for two: Emerald, Golden, Jade and Diamond Forest, between Gatlinburg and Pigeon Forge.",
+  alternates: { canonical: "/hidden-gems" },
 };
 
 const SIGNATURE = ["A king Stearns & Foster bed", "A fireside double Jacuzzi", "A private hot tub", "A full kitchen", "A wrap-around deck"];

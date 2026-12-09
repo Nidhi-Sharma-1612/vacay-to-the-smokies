@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "Smoky Mountain Guide | Vacay To The Smokies",
   description:
     "Local ideas for Gatlinburg, Pigeon Forge, Great Smoky Mountains National Park and romantic getaways for two, from your hosts in the Smokies.",
+  alternates: { canonical: "/smoky-mountain-guide" },
 };
 
 export default async function GuidePage({ searchParams }: PageProps<"/smoky-mountain-guide">) {

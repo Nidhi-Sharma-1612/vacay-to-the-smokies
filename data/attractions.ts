@@ -9,7 +9,7 @@ export type Attraction = {
   focus?: string;
 };
 
-// Photos from Wikimedia Commons; credits are shown in the footer.
+// National Park photo from Wikimedia Commons (credit below); Gatlinburg and Dollywood are the owner's photos.
 export const attractions: Attraction[] = [
   {
     name: "Great Smoky Mountains National Park",
@@ -24,8 +24,8 @@ export const attractions: Attraction[] = [
     distance: "5–11 mi",
     description:
       "Stroll the lantern-lit Parkway for mountain crafts, moonshine tastings, cozy dinners and the SkyBridge.",
-    image: "/images/explore/gatlinburg.jpg",
-    credit: "Gatlinburg Parkway at night · Wikimedia Commons, CC BY 4.0",
+    // Owner's photo (Dec 2026).
+    image: "/images/explore/downtown-gatlinburg.jpg",
   },
   {
     name: "Pigeon Forge Parkway",
@@ -41,7 +41,8 @@ export const attractions: Attraction[] = [
     distance: "5 mi",
     description:
       "Dolly Parton's award-winning theme park, home to roller coasters, Smoky Mountain music and seasonal festivals of lights.",
-    image: "/images/explore/dollywood.jpg",
-    credit: "Dollywood · Wikimedia Commons, CC0",
+    // Owner's photo (Dec 2026); keep the front of the locomotive in the tall card crop.
+    image: "/images/explore/dollywood-train.jpg",
+    focus: "15% center",
   },
 ];

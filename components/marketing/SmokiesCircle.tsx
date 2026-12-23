@@ -28,7 +28,9 @@ export async function SmokiesCircle({ page = false }: { page?: boolean }) {
         <Wrap>
           <div className="grid overflow-hidden rounded-[2rem] bg-white shadow-soft ring-1 ring-forest-900/5 lg:grid-cols-2">
             {/* Photo with the headline */}
-            <div className="relative isolate flex min-h-[22rem] flex-col justify-end p-6 text-cream-50 sm:p-10 lg:min-h-full">
+            <div
+              className={`relative isolate flex flex-col justify-end p-6 text-cream-50 sm:p-10 lg:min-h-full ${page ? "min-h-[17rem] sm:min-h-[22rem] lg:min-h-[36rem]" : "min-h-[22rem]"}`}
+            >
               <Image
                 src={img(s, "image", "/images/cabins/just-opened.jpg")}
                 alt="A log cabin glowing with warm lights at dusk among fall trees"
@@ -43,7 +45,7 @@ export async function SmokiesCircle({ page = false }: { page?: boolean }) {
                 <Accent text={accentStr(s, "heading", "The porchlight's *always on.*")} className="text-ember-300" />
               </Heading>
               <p className="mt-3 max-w-md text-cream-50/80">{str(s, "description", "Stayed with us before? Join our circle of returning guests.")}</p>
-              <ul className="mt-6 flex flex-wrap gap-2">
+              <ul className={`mt-6 flex-wrap gap-2 ${page ? "hidden sm:flex" : "flex"}`}>
                 {perks.map((perk) => (
                   <li key={perk} className="inline-flex items-center gap-1.5 rounded-full border border-cream-50/20 bg-forest-950/40 px-3 py-1.5 text-sm backdrop-blur-sm">
                     <Check className="size-3.5 text-ember-300" aria-hidden /> {perk}

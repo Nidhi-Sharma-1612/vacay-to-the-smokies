@@ -81,7 +81,7 @@ async function fetchListing(propertyId: string): Promise<ListingResponse | null>
   const token = process.env.OWNERREZ_ACCESS_TOKEN;
   if (!token) return null;
   try {
-    const res = await fetch(`https://api.ownerrez.com/v2/listings/${propertyId}?includeDescriptions=true&includePhotos=true`, {
+    const res = await fetch(`https://api.ownerrez.com/v2/listings/${propertyId}?descriptionFormat=html`, {
       headers: { Authorization: `Bearer ${token}`, Accept: "application/json", "User-Agent": "VacayToTheSmokies-Website" },
       // The token header would otherwise make this uncached; cache it and let the webhook refresh it.
       cache: "force-cache",

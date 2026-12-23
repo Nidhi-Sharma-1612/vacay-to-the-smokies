@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 
 export default async function CabinsPage({ searchParams }: PageProps<"/cabins">) {
   const search = parseSearch(await searchParams);
-  const [{ available, unavailable }, cmsCabins, sections] = await Promise.all([searchCabins(search), getCmsCabins(), getPageSections("cabins-search")]);
+  const [{ available, alternatives, unavailable }, cmsCabins, sections] = await Promise.all([searchCabins(search), getCmsCabins(), getPageSections("cabins-search")]);
   const intro = sections.intro ?? {};
   // Swap in the admin-edited name/description/photos/etc for display, while
   // leaving availability and pricing untouched — those came from OwnerRez via
@@ -31,6 +31,7 @@ export default async function CabinsPage({ searchParams }: PageProps<"/cabins">)
   const cmsBySlug = new Map(cmsCabins.map((c) => [c.slug, c]));
   const withCms = <T extends { cabin: { slug: string } }>(r: T) => ({ ...r, cabin: cmsBySlug.get(r.cabin.slug) ?? r.cabin });
   const availableCms = available.map(withCms);
+  const alternativesCms = alternatives.map(withCms);
   const unavailableCms = unavailable.map(withCms);
   const hasDates = Boolean(search.checkin && search.checkout);
   const stayQuery = (slug?: string) =>
@@ -57,7 +58,9 @@ export default async function CabinsPage({ searchParams }: PageProps<"/cabins">)
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <p className="text-ink-600" aria-live="polite">
               <span className="font-serif text-2xl text-forest-900">
-                {available.length} {available.length === 1 ? "cabin" : "cabins"}
+                {available.length === 0 && alternatives.length > 0
+                  ? `${alternatives.length} ${alternatives.length === 1 ? "cabin" : "cabins"} open nearby`
+                  : `${available.length} ${available.length === 1 ? "cabin" : "cabins"}`}
               </span>
               {hasDates && ` · ${formatStayRange(search.checkin, search.checkout)}`}
               {` · ${guestLabel(search)}`}
@@ -98,7 +101,7 @@ export default async function CabinsPage({ searchParams }: PageProps<"/cabins">)
                 </li>
               ))}
             </ul>
-          ) : (
+          ) : alternatives.length > 0 ? null : (
             <div className="mx-auto mt-12 flex max-w-md flex-col items-center rounded-3xl border border-dashed border-linen-200 bg-white px-6 py-16 text-center">
               <SearchX className="size-10 text-ember-500" aria-hidden />
               <h2 className="mt-5 font-serif text-2xl text-forest-900">
@@ -121,6 +124,29 @@ export default async function CabinsPage({ searchParams }: PageProps<"/cabins">)
                   {site.phone}
                 </a>
               </div>
+            </div>
+          )}
+
+          {alternatives.length > 0 && (
+            <div className={available.length > 0 ? "mt-20" : "mt-10"}>
+              <h2 className="font-serif text-2xl text-forest-900">
+                {available.length > 0
+                  ? `${alternatives.length} more ${alternatives.length === 1 ? "cabin is" : "cabins are"} open with a small change`
+                  : `No exact match for ${formatStayRange(search.checkin, search.checkout)}, but ${alternatives.length === 1 ? "this cabin is" : "these cabins are"} open with a small change`}
+              </h2>
+              <p className="mt-1 text-ink-600">Some dates need a minimum stay or are partly booked. Each change below has been checked against live availability.</p>
+              <ul className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+                {alternativesCms.map((r) => (
+                  <li key={r.cabin.slug}>
+                    <ResultCard
+                      cabin={r.cabin}
+                      quote={r.quote}
+                      alternative={{ change: r.alternative!.change, dates: formatStayRange(r.alternative!.checkin, r.alternative!.checkout) }}
+                      href={`${r.cabin.href}${searchQuery({ checkin: r.alternative!.checkin, checkout: r.alternative!.checkout, adults: search.adults, children: search.children, pets: search.pets })}`}
+                    />
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
 

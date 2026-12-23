@@ -16,9 +16,11 @@ type Props = {
   href: string;
   quote?: Quote;
   unavailableReason?: string;
+  /** A nearby stay that works instead of the searched one: what changes, and the new dates. */
+  alternative?: { change: string; dates: string };
 };
 
-export async function ResultCard({ cabin, href, quote, unavailableReason }: Props) {
+export async function ResultCard({ cabin, href, quote, unavailableReason, alternative }: Props) {
   // Live OwnerRez rating, falling back to the saved listing figures.
   const live = await getRatingSummary(cabin.slug);
   const rating = live?.rating ?? cabin.details.rating;
@@ -91,6 +93,11 @@ export async function ResultCard({ cabin, href, quote, unavailableReason }: Prop
         <div className="mt-auto flex items-end justify-between gap-4 border-t border-linen-200 pt-5">
           {muted ? (
             <p className="text-sm leading-snug text-ink-600">{unavailableReason}</p>
+          ) : alternative ? (
+            <p className="text-sm leading-snug text-ink-600">
+              <span className="block font-semibold text-forest-900">{alternative.change}</span>
+              {alternative.dates}
+            </p>
           ) : (
             // Prices appear only in the cabin page's booking card, once dates are chosen.
             <p className="text-sm leading-snug text-ink-600">{quote ? "Available for your dates" : "Choose dates to see your price"}</p>
@@ -99,7 +106,7 @@ export async function ResultCard({ cabin, href, quote, unavailableReason }: Prop
             href={href}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-forest-900 px-4 py-2.5 text-sm font-semibold text-cream-50 transition-colors hover:bg-ember-500"
           >
-            {muted ? "See calendar" : quote ? "Book now" : "View dates"}
+            {muted ? "See calendar" : alternative ? "See these dates" : quote ? "Book now" : "View dates"}
             <ArrowUpRight className="size-4" aria-hidden />
           </Link>
         </div>

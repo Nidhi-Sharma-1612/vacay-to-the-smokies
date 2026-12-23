@@ -2,7 +2,7 @@ import "server-only";
 import { addDays } from "date-fns";
 import { cabins, getCabin, type CabinWithDetails } from "@/data/cabins";
 import { toISO, todayISO } from "./dates";
-import { checkGuests, checkStay } from "./rules";
+import { alternativeStays, checkGuests, checkStay, minNightsFrom, type AlternativeStay } from "./rules";
 import * as ownerRez from "./ownerrez-widget";
 import type { AvailabilityCalendar, Quote, Result, Stay, StaySearch } from "./types";
 
@@ -62,10 +62,42 @@ export async function quoteStay(stay: Stay): Promise<Result<{ cabin: CabinWithDe
 
 export type SearchResult = {
   cabin: CabinWithDetails;
-  status: "available" | "unavailable" | "unpriced";
+  status: "available" | "unavailable" | "unpriced" | "alternative";
   reason?: string;
   quote?: Quote;
+  /** For "alternative": the nearby stay that can be booked instead of the one searched for. */
+  alternative?: AlternativeStay;
 };
+
+/** Live quotes tried per cabin when looking for a nearby stay, so a sold-out week stays quick to search. */
+const MAX_ALTERNATIVE_QUOTES = 3;
+
+/**
+ * When the searched stay can't be booked at a cabin, find the closest one that can: the minimum
+ * stay met by adding nights (or arriving earlier), or the same stay moved a few days. Each
+ * candidate is confirmed with a live quote, so only genuinely bookable stays are offered.
+ */
+async function findAlternative(cabin: CabinWithDetails, stay: Stay, reason: string | undefined): Promise<SearchResult | null> {
+  let calendar: AvailabilityCalendar;
+  try {
+    calendar = await getCalendar(cabin);
+  } catch {
+    return null;
+  }
+  const candidates = alternativeStays(calendar, stay, minNightsFrom(reason));
+  for (let tried = 0; tried < Math.min(candidates.length, MAX_ALTERNATIVE_QUOTES); tried++) {
+    const alt = candidates[tried];
+    const result = await quoteStay({ ...stay, checkin: alt.checkin, checkout: alt.checkout });
+    if (result.ok) return { cabin, status: "alternative", quote: result.data.quote, alternative: alt, reason };
+    // The moved stay may fall on dates with a longer minimum: try it at that length once.
+    const min = minNightsFrom(result.error);
+    if (min && tried + 1 < MAX_ALTERNATIVE_QUOTES) {
+      const longer = alternativeStays(calendar, { ...stay, checkin: alt.checkin, checkout: alt.checkout }, min)[0];
+      if (longer) candidates.splice(tried + 1, 0, { ...longer, change: `${alt.change}, stay ${min} nights` });
+    }
+  }
+  return null;
+}
 
 /** Run a search across all cabins, mirroring the results page filters. */
 export async function searchCabins(search: StaySearch) {
@@ -75,12 +107,15 @@ export async function searchCabins(search: StaySearch) {
       const guestError = checkGuests(cabin.details, search);
       if (guestError) return { cabin, status: "unavailable", reason: guestError };
       if (!search.checkin || !search.checkout) return { cabin, status: "unpriced" };
-      const result = await quoteStay({ ...search, slug: cabin.slug, checkin: search.checkin, checkout: search.checkout });
-      return result.ok ? { cabin, status: "available", quote: result.data.quote } : { cabin, status: "unavailable", reason: result.error };
+      const stay: Stay = { ...search, slug: cabin.slug, checkin: search.checkin, checkout: search.checkout };
+      const result = await quoteStay(stay);
+      if (result.ok) return { cabin, status: "available", quote: result.data.quote };
+      return (await findAlternative(cabin, stay, result.error)) ?? { cabin, status: "unavailable", reason: result.error };
     }),
   );
   return {
-    available: results.filter((r) => r.status !== "unavailable"),
+    available: results.filter((r) => r.status === "available" || r.status === "unpriced"),
+    alternatives: results.filter((r) => r.status === "alternative"),
     unavailable: results.filter((r) => r.status === "unavailable"),
   };
 }

@@ -8,7 +8,8 @@ import { getCmsCabins } from "@/lib/cabin-cms";
 import { getPageSections, getSiteSettings, str } from "@/lib/cms";
 import { SmokiesCircle } from "@/components/marketing/SmokiesCircle";
 
-export async function Footer() {
+/** `circle={false}` leaves out the Smokies Circle band (used on /smokies-circle, which is that band). */
+export async function Footer({ circle = true }: { circle?: boolean } = {}) {
   const [cabins, settings, global] = await Promise.all([
     getCmsCabins(),
     getSiteSettings(),
@@ -37,7 +38,7 @@ export async function Footer() {
   return (
     <>
       {/* Marketing opt-in band, just above the footer on every page */}
-      <SmokiesCircle />
+      {circle && <SmokiesCircle />}
       <footer
         id="contact"
         className="grain relative bg-forest-950 text-cream-50"

@@ -23,6 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url("/reviews"), changeFrequency: "weekly", priority: 0.6 },
     { url: url("/smoky-mountain-guide"), changeFrequency: "weekly", priority: 0.6 },
     { url: url("/contact"), changeFrequency: "yearly", priority: 0.5 },
+    { url: url("/smokies-circle"), changeFrequency: "yearly", priority: 0.4 },
     { url: url("/policies"), changeFrequency: "yearly", priority: 0.3 },
   ];
   const cabinPages: MetadataRoute.Sitemap = cabins.map((c) => ({ url: url(`/cabins/${c.slug}`), changeFrequency: "weekly", priority: 0.9 }));

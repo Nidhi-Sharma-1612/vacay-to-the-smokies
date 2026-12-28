@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { sendGTMEvent } from "@next/third-parties/google";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { cabins as defaultCabins, type CabinWithDetails } from "@/data/cabins";
 import { site } from "@/data/site";
@@ -54,6 +55,10 @@ export function ContactForm({ cabins = defaultCabins }: { cabins?: CabinWithDeta
         setStatus("idle");
         return;
       }
+      // For the owner's marketing team (Google Tag Manager): count only messages that really went
+      // out. Not in demo mode (email not configured), and not when the spam trap was filled
+      // (the server pretends to accept those). Validation and send errors returned above.
+      if (body.mode === "sent" && !company) sendGTMEvent({ event: "contact_form_success", form_location: "contact_page" });
       setStatus(body.mode === "demo" ? "demo" : "sent");
     } catch {
       setFormError(`We couldn't send your message. Please call us at ${site.phone}.`);

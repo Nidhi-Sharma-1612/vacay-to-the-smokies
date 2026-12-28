@@ -28,6 +28,8 @@ const nextConfig: NextConfig = {
       { source: "/book", destination: "/cabins", permanent: true },
       // Booking and payment now finish in OwnerRez's secure checkout.
       { source: "/checkout", destination: "/cabins", permanent: false },
+      // The old on-site confirmation page; guests now see OwnerRez's own confirmation.
+      { source: "/booking/confirmed", destination: "/", permanent: false },
       { source: "/map", destination: "/cabins", permanent: true },
       { source: "/privacypolicy-573991779", destination: "/policies", permanent: true },
     ];

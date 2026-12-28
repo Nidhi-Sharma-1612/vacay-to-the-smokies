@@ -7,7 +7,7 @@ import { getPosts } from "@/lib/blog-cms";
 /**
  * /sitemap.xml: the main pages, every cabin, the Hidden Gems pages (including the coming-soon
  * Jade and Diamond Forest previews) and every published guide, all as clean https://www URLs.
- * Search results with dates/guests, the booking confirmation and anything with tracking
+ * Search results with dates/guests and anything with tracking
  * parameters are deliberately left out. Guides come from the admin panel, so new ones appear
  * here automatically.
  */

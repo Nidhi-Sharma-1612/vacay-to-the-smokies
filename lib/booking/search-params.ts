@@ -1,5 +1,5 @@
 import { fromISO, nightsBetween, todayISO } from "./dates";
-import type { CabinCategory, Guests, Stay, StaySearch } from "./types";
+import type { CabinCategory, Guests, StaySearch } from "./types";
 
 type RawParams = Record<string, string | string[] | undefined> | URLSearchParams;
 
@@ -31,13 +31,6 @@ export function parseSearch(params: RawParams): StaySearch {
     pets: int(read(params, "pets") ?? read(params, "or_pets"), 0, 0, 3),
     type: type === "forest" || type === "parkway" ? (type as CabinCategory) : undefined,
   };
-}
-
-export function parseStay(params: RawParams): Stay | null {
-  const slug = read(params, "cabin");
-  const search = parseSearch(params);
-  if (!slug || !search.checkin || !search.checkout) return null;
-  return { slug, checkin: search.checkin, checkout: search.checkout, adults: search.adults, children: search.children, pets: search.pets };
 }
 
 /** Serialize a search (or stay) back to a query string, omitting defaults. */

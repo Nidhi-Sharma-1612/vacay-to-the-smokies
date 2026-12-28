@@ -35,11 +35,6 @@ export function formatStayRange(checkin?: string, checkout?: string) {
   return sameMonth ? `${format(a, "MMM d")} – ${format(b, "d, yyyy")}` : `${format(a, "MMM d")} – ${format(b, "MMM d, yyyy")}`;
 }
 
-export function formatLongDate(value: string) {
-  const d = fromISO(value);
-  return d ? format(d, "EEE, MMM d, yyyy") : value;
-}
-
 /**
  * "16:00" -> "4:00 PM". Check-in/out times are admin-editable text (see
  * lib/cabin-cms.ts), so a malformed value here is reachable, not just a

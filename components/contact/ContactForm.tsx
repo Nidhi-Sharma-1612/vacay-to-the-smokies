@@ -31,12 +31,14 @@ export function ContactForm({ cabins = defaultCabins }: { cabins?: CabinWithDeta
   const [company, setCompany] = useState(""); // honeypot
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "demo">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
 
   const set = (k: FieldName) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setValues((v) => ({ ...v, [k]: e.target.value }));
     setErrors((er) => ({ ...er, [k]: undefined }));
   };
+
+  const unsent = `We couldn't send your message right now. Please call us at ${site.phone} or email ${site.email}.`;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -55,18 +57,25 @@ export function ContactForm({ cabins = defaultCabins }: { cabins?: CabinWithDeta
         setStatus("idle");
         return;
       }
+      if (body.mode === "demo") {
+        // Email isn't configured on the server, so nothing went out. Say so plainly (keeping what
+        // they typed) rather than thanking them for a message no one will receive.
+        setFormError(unsent);
+        setStatus("idle");
+        return;
+      }
       // For the owner's marketing team (Google Tag Manager): count only messages that really went
       // out. Not in demo mode (email not configured), and not when the spam trap was filled
       // (the server pretends to accept those). Validation and send errors returned above.
       if (body.mode === "sent" && !company) sendGTMEvent({ event: "contact_form_success", form_location: "contact_page" });
-      setStatus(body.mode === "demo" ? "demo" : "sent");
+      setStatus("sent");
     } catch {
-      setFormError(`We couldn't send your message. Please call us at ${site.phone}.`);
+      setFormError(unsent);
       setStatus("idle");
     }
   }
 
-  if (status === "sent" || status === "demo") {
+  if (status === "sent") {
     return (
       <div className="flex flex-col items-center rounded-3xl bg-white p-8 text-center shadow-soft ring-1 ring-forest-900/5 sm:p-12" role="status">
         <span className="grid size-14 place-items-center rounded-full bg-pine-600/15 text-pine-600">
@@ -81,11 +90,6 @@ export function ContactForm({ cabins = defaultCabins }: { cabins?: CabinWithDeta
           </a>
           .
         </p>
-        {status === "demo" && (
-          <p className="mt-5 rounded-xl bg-linen-100 px-4 py-2 text-xs text-ink-600">
-            Demo mode: add RESEND_API_KEY to .env.local to deliver messages by email.
-          </p>
-        )}
       </div>
     );
   }

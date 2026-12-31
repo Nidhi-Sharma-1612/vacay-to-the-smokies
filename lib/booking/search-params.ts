@@ -1,4 +1,4 @@
-import { fromISO, nightsBetween, todayISO } from "./dates";
+import { firstCheckinISO, fromISO, nightsBetween } from "./dates";
 import type { CabinCategory, Guests, StaySearch } from "./types";
 
 type RawParams = Record<string, string | string[] | undefined> | URLSearchParams;
@@ -19,8 +19,8 @@ function int(value: string | undefined, fallback: number, min: number, max = 20)
 export function parseSearch(params: RawParams): StaySearch {
   let checkin = read(params, "checkin") ?? read(params, "or_arrival");
   let checkout = read(params, "checkout") ?? read(params, "or_departure");
-  // Drop dates that are malformed, in the past, or out of order.
-  if (!fromISO(checkin) || checkin! < todayISO()) checkin = undefined;
+  // Drop dates that are malformed, in the past (or today after the 10 PM cutoff), or out of order.
+  if (!fromISO(checkin) || checkin! < firstCheckinISO()) checkin = undefined;
   if (!checkin || !fromISO(checkout) || nightsBetween(checkin, checkout!) <= 0) checkout = undefined;
   const type = read(params, "type");
   return {

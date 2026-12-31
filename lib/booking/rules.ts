@@ -1,5 +1,5 @@
 import { addDays } from "date-fns";
-import { eachNight, fromISO, nightsBetween, todayISO, toISO } from "./dates";
+import { eachNight, firstCheckinISO, fromISO, nightsBetween, todayISO, toISO } from "./dates";
 import type { AvailabilityCalendar, CabinDetails, Guests, Stay } from "./types";
 
 /** Guest-count rules that don't depend on dates. Returns an error message or null. */
@@ -16,6 +16,7 @@ export function checkGuests(details: CabinDetails, guests: Guests): string | nul
 export function checkStay(calendar: AvailabilityCalendar, stay: Stay): string | null {
   if (!fromISO(stay.checkin) || !fromISO(stay.checkout)) return "Choose your check-in and checkout dates.";
   if (stay.checkin < todayISO()) return "Check-in can't be in the past.";
+  if (stay.checkin < firstCheckinISO()) return "Same-day check-in can be booked until 10 PM. Please choose tomorrow or later.";
   const nights = nightsBetween(stay.checkin, stay.checkout);
   if (nights < 1) return "Checkout must be after check-in.";
 

@@ -2,10 +2,10 @@
 
 import { useMemo } from "react";
 import { DayPicker, type Matcher } from "react-day-picker";
-import { addDays, isAfter, isBefore, isSameDay, startOfDay } from "date-fns";
+import { addDays, isAfter, isBefore, isSameDay } from "date-fns";
 import { Loader2 } from "lucide-react";
 import "react-day-picker/style.css";
-import { fromISO, toISO } from "@/lib/booking/dates";
+import { firstCheckinISO, fromISO, toISO } from "@/lib/booking/dates";
 import type { AvailabilityCalendar } from "@/lib/booking/types";
 import { useIsDesktop } from "@/lib/hooks";
 
@@ -26,7 +26,8 @@ export function DateRangePicker({ value, onChange, calendar, loading = false, bo
   const desktop = useIsDesktop();
   const from = fromISO(value.checkin);
   const to = fromISO(value.checkout);
-  const today = useMemo(() => startOfDay(new Date()), []);
+  // Earliest bookable check-in: today in Gatlinburg until 10 PM, then tomorrow.
+  const today = useMemo(() => fromISO(firstCheckinISO())!, []);
 
   const { disabled, booked, available } = useMemo(() => {
     const past: Matcher = { before: today };
